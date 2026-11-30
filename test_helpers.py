@@ -269,6 +269,7 @@ class TestAttachmentConversion(unittest.TestCase):
             self.assertTrue(output_path.exists())
             mocked_pdf.assert_called_once()
 
+    @unittest.skipUnless(os.name == "nt", "Word/Excel-COM-Pfad existiert nur unter Windows")
     def test_legacy_attachment_uses_com_converter(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             output_path = Path(tmpdir) / "attachment.pdf"
@@ -314,7 +315,10 @@ class TestAttachmentConversion(unittest.TestCase):
             self.assertTrue(success)
             self.assertIn("LibreOffice", message)
             self.assertTrue(output_path.exists())
-            mocked_com.assert_called_once()
+            if os.name == "nt":
+                mocked_com.assert_called_once()
+            else:
+                mocked_com.assert_not_called()
             mocked_libreoffice.assert_called_once()
 
     def test_legacy_attachment_reports_missing_converters(self):
